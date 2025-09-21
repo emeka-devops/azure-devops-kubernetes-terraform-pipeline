@@ -1,29 +1,89 @@
-# Docker
-# Build a Docker image
-# https://docs.microsoft.com/azure/devops/pipelines/languages/docker
+# # Docker
+# # Build a Docker image
+# # https://docs.microsoft.com/azure/devops/pipelines/languages/docker
+
+# trigger:
+# - main
+
+# resources:
+# - repo: self
+
+# variables:
+#   tag: '$(Build.BuildId)'
+
+# stages:
+# - stage: Build
+#   displayName: Build image
+#   jobs:
+#   - job: Build
+#     displayName: Build
+#     pool:
+#       vmImage: ubuntu-latest
+#     steps:
+#     - task: Docker@2
+#       displayName: Build an image
+#       inputs:
+#         command: build
+#         dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
+#         tags: |
+#           $(tag)
 
 trigger:
 - main
-
-resources:
-- repo: self
-
-variables:
-  tag: '$(Build.BuildId)'
-
+ 
+pool:
+vmImage: ubuntu-latest
+ 
 stages:
-- stage: Build
-  displayName: Build image
-  jobs:
-  - job: Build
-    displayName: Build
-    pool:
-      vmImage: ubuntu-latest
-    steps:
-    - task: Docker@2
-      displayName: Build an image
-      inputs:
-        command: build
-        dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
-        tags: |
-          $(tag)
+- stage: BuildApp
+displayName: Build Apps
+jobs:
+- job: BuildFrontendApp
+displayName: Build Frontend App
+steps:
+- script: echo building frontend app
+displayName: build frontend app
+- script: echo running unit tests for frontend app
+displayName: unit tests frontend
+ 
+- job: BuildBackendApp
+displayName: Build Backend App
+steps:
+- script: echo building backend app
+displayName: build backend app
+- script: echo running unit tests for backend app
+displayName: unit tests backend
+ 
+- stage: DeployDev
+displayName: Deploy to DEV environment
+jobs:
+- job: DeployFrontendDev
+displayName: Deploy frontend to DEV
+steps:
+- script: echo deploying frontend app to DEV
+displayName: deploy frontend app to DEV
+ 
+- job: DeployBackendDev
+displayName: Deploy backend to DEV
+steps:
+- script: echo deploying backend app to DEV
+displayName: deploy backend app to DEV
+ 
+- stage: DeployProd
+displayName: Deploy to PROD environment
+pool:
+vmImage: 'macOS-10.14'
+jobs:
+- job: DeployFrontendProd
+displayName: Deploy frontend to PROD
+steps:
+- script: echo deploying frontend app to PROD
+displayName: deploy frontend app to PROD
+ 
+- job: DeployBackendProd
+displayName: Deploy backend to PROD
+pool:
+vmImage: 'vs2017-win2016'
+steps:
+- script: echo deploying backend app to PROD
+displayName: deploy backend app to PROD
